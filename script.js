@@ -1,4 +1,4 @@
-﻿const themeToggle = document.getElementById('theme-toggle');
+const themeToggle = document.getElementById('theme-toggle');
 const prefersDarkScheme = window.matchMedia('(prefers-color-scheme: dark)');
 const savedTheme = localStorage.getItem('theme');
 const currentTheme = savedTheme || (prefersDarkScheme.matches ? 'dark' : 'light');
@@ -32,6 +32,56 @@ filterButtons.forEach((button) => {
   });
 });
 
+// Mobile navigation logic
+const navToggle = document.getElementById('nav-toggle');
+const mainNav = document.getElementById('main-nav');
+const navBackdrop = document.getElementById('nav-backdrop');
+
+function openMenu() {
+  if (!navToggle || !mainNav) return;
+  navToggle.classList.add('is-active');
+  mainNav.classList.add('is-open');
+  if (navBackdrop) navBackdrop.classList.add('is-active');
+  navToggle.setAttribute('aria-expanded', 'true');
+  document.body.classList.add('menu-open');
+}
+
+function closeMenu() {
+  if (!navToggle || !mainNav) return;
+  navToggle.classList.remove('is-active');
+  mainNav.classList.remove('is-open');
+  if (navBackdrop) navBackdrop.classList.remove('is-active');
+  navToggle.setAttribute('aria-expanded', 'false');
+  document.body.classList.remove('menu-open');
+}
+
+if (navToggle) {
+  navToggle.addEventListener('click', function () {
+    const isOpen = mainNav && mainNav.classList.contains('is-open');
+    if (isOpen) {
+      closeMenu();
+    } else {
+      openMenu();
+    }
+  });
+}
+
+if (navBackdrop) {
+  navBackdrop.addEventListener('click', closeMenu);
+}
+
+window.addEventListener('keydown', function (e) {
+  if (e.key === 'Escape') {
+    closeMenu();
+  }
+});
+
+window.addEventListener('resize', function () {
+  if (window.innerWidth > 820) {
+    closeMenu();
+  }
+});
+
 document.querySelectorAll('.main-nav a, .brand').forEach((anchor) => {
   anchor.addEventListener('click', function (event) {
     const href = this.getAttribute('href');
@@ -41,7 +91,10 @@ document.querySelectorAll('.main-nav a, .brand').forEach((anchor) => {
     if (!target) return;
 
     event.preventDefault();
-    const top = target.getBoundingClientRect().top + window.scrollY - 90;
+    closeMenu();
+
+    const headerOffset = window.innerWidth <= 820 ? 74 : 90;
+    const top = target.getBoundingClientRect().top + window.scrollY - headerOffset;
     window.scrollTo({ top, behavior: 'smooth' });
   });
 });
